@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: crop_analysis_db
+    restart: always
+    environment:
+      POSTGRES_USER: agrimanager
+      POSTGRES_PASSWORD: your_secure_password
+      POSTGRES_DB: crop_yield_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Automatically executes the schema on startup
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agrimanager -d crop_yield_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
